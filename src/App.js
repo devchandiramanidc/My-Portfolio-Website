@@ -1,7 +1,16 @@
+import { useState } from "react";
+import Desktop from "./pages/Desktop";
+import Taskbar from "./components/Taskbar";
+import StartMenu from "./components/StartMenu";
+
 function App() {
+  const [startOpen, setStartOpen] = useState(false);
+
   return (
-    <div className="bg-black text-white h-screen flex items-center justify-center text-3xl">
-      Tailwind Working ✅
+    <div>
+      <Desktop />
+      <StartMenu isOpen={startOpen} />
+      <Taskbar toggleStart={() => setStartOpen(!startOpen)} />
     </div>
   );
 }
