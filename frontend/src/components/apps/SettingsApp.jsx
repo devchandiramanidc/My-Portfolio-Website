@@ -48,15 +48,15 @@ export default function SettingsApp({
   };
 
   return (
-    <div className="h-full flex text-sm">
-      {/* Settings Sidebar */}
-      <div className={`w-48 border-r ${borderCls} ${sidebarBg} p-2 space-y-1 shrink-0`}>
-        <div className="px-2.5 py-2 text-xs font-semibold">Settings</div>
+    <div className="h-full flex flex-col sm:flex-row text-sm">
+      {/* Settings Sidebar (Top tabs on mobile) */}
+      <div className={`w-full sm:w-48 border-b sm:border-b-0 sm:border-r ${borderCls} ${sidebarBg} p-2 flex flex-row sm:flex-col gap-1 shrink-0`}>
+        <div className="hidden sm:block px-2.5 py-2 text-xs font-semibold">Settings</div>
         <button
           type="button"
           onClick={() => setSection('github')}
           style={section === 'github' ? { backgroundColor: `${accentColor || '#0078D7'}30` } : undefined}
-          className="w-full px-2.5 py-2 text-xs flex items-center gap-2.5 text-left cursor-pointer hover:bg-white/5"
+          className="flex-1 sm:flex-none px-2.5 py-2 text-xs flex items-center justify-center sm:justify-start gap-2.5 text-left cursor-pointer hover:bg-white/5"
         >
           <Code2 className="w-4 h-4" />
           <span>Profile & GitHub</span>
@@ -65,7 +65,7 @@ export default function SettingsApp({
           type="button"
           onClick={() => setSection('personalization')}
           style={section === 'personalization' ? { backgroundColor: `${accentColor || '#0078D7'}30` } : undefined}
-          className="w-full px-2.5 py-2 text-xs flex items-center gap-2.5 text-left cursor-pointer hover:bg-white/5"
+          className="flex-1 sm:flex-none px-2.5 py-2 text-xs flex items-center justify-center sm:justify-start gap-2.5 text-left cursor-pointer hover:bg-white/5"
         >
           <Palette className="w-4 h-4" />
           <span>Personalization</span>

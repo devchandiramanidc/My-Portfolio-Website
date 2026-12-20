@@ -55,13 +55,13 @@ export default function Taskbar({
       }}
     >
       {/* Left: Start, Search, Task View, Pinned/Open Apps */}
-      <div className="flex items-center h-full min-w-0">
+      <div className="flex items-center h-full min-w-0 flex-1">
         {/* Start Button */}
         <button
           type="button"
           onClick={onToggleStart}
           title="Start"
-          className={`w-12 h-full flex items-center justify-center transition-colors cursor-pointer group ${
+          className={`w-11 sm:w-12 h-full flex items-center justify-center transition-colors cursor-pointer shrink-0 group ${
             startOpen ? 'bg-white/15' : 'hover:bg-white/10'
           }`}
         >
@@ -74,7 +74,7 @@ export default function Taskbar({
         {/* Windows 10 Search Box */}
         <div
           onClick={onToggleSearch}
-          className={`hidden sm:flex items-center h-full w-60 lg:w-72 px-3 gap-2.5 border-r border-white/5 transition-colors cursor-text ${
+          className={`hidden md:flex items-center h-full w-60 lg:w-72 px-3 gap-2.5 border-r border-white/5 transition-colors cursor-text shrink-0 ${
             searchOpen
               ? 'bg-white text-gray-900'
               : 'bg-[#2b2b2e]/90 hover:bg-[#333337] text-gray-300'
@@ -95,12 +95,12 @@ export default function Taskbar({
           />
         </div>
 
-        {/* Mobile Search Icon */}
+        {/* Mobile/Tablet Search Icon */}
         <button
           type="button"
           onClick={() => onToggleSearch()}
           title="Search"
-          className="sm:hidden w-11 h-full flex items-center justify-center hover:bg-white/10 cursor-pointer"
+          className="md:hidden w-10 h-full flex items-center justify-center hover:bg-white/10 cursor-pointer shrink-0"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -110,13 +110,13 @@ export default function Taskbar({
           type="button"
           onClick={onToggleTaskView}
           title="Task View"
-          className="w-11 h-full flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer"
+          className="w-10 sm:w-11 h-full flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer shrink-0"
         >
           <Layers className="w-4 h-4 text-gray-200" />
         </button>
 
         {/* Pinned & Running Apps */}
-        <div className="flex items-center h-full ml-0.5 overflow-x-auto">
+        <div className="flex items-center h-full ml-0.5 overflow-x-auto no-scrollbar min-w-0">
           {taskbarAppIds.map((appId) => {
             const app = apps.find((a) => a.id === appId);
             if (!app) return null;
@@ -130,7 +130,7 @@ export default function Taskbar({
                 type="button"
                 onClick={() => onAppClick(appId)}
                 title={app.title}
-                className={`relative w-12 h-full flex items-center justify-center transition-colors cursor-pointer ${
+                className={`relative w-10 sm:w-12 h-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   isActive
                     ? 'bg-white/18'
                     : isOpen

@@ -97,7 +97,7 @@ export default function WindowFrame({
         left: 0,
         top: 0,
         width: '100%',
-        height: 'calc(100vh - 40px)',
+        height: 'calc(100dvh - 40px)',
         zIndex: win.zIndex,
       }
     : {

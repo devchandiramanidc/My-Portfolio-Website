@@ -44,15 +44,15 @@ export default function LockScreen({ portfolio, onUnlock }) {
 
       {phase === 'lock' ? (
         <>
-          <div className="relative z-10 p-10 pt-16 mt-auto mb-10 animate-win10-slide-up">
-            <div className="text-[84px] leading-none font-extralight tracking-tight drop-shadow-md">
+          <div className="relative z-10 p-6 sm:p-10 pt-16 mt-auto mb-8 sm:mb-10 animate-win10-slide-up">
+            <div className="text-6xl sm:text-[84px] leading-none font-extralight tracking-tight drop-shadow-md">
               {timeStr}
             </div>
-            <div className="text-3xl font-light mt-2 drop-shadow">
+            <div className="text-xl sm:text-3xl font-light mt-2 drop-shadow">
               {dateStr}
             </div>
-            <div className="mt-6 text-sm text-white/75 tracking-wide">
-              Click anywhere or press any key to sign in
+            <div className="mt-5 sm:mt-6 text-xs sm:text-sm text-white/75 tracking-wide">
+              Tap anywhere or press any key to sign in
             </div>
           </div>
 

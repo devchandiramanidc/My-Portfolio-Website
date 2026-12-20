@@ -12,8 +12,8 @@ export default function ProjectPreviewApp({ repo, portfolio, darkMode, accentCol
   return (
     <div className="h-full flex flex-col text-sm">
       {/* Microsoft Edge Address Bar */}
-      <div className={`px-3 py-2 border-b ${borderCls} ${toolbarBg} flex items-center gap-2`}>
-        <div className={`flex-1 flex items-center gap-2 px-3 py-1 rounded-full border ${borderCls} ${darkMode ? 'bg-[#141414]' : 'bg-white'} text-xs min-w-0`}>
+      <div className={`px-3 py-2 border-b ${borderCls} ${toolbarBg} flex flex-wrap items-center gap-2`}>
+        <div className={`flex-1 min-w-[160px] flex items-center gap-2 px-3 py-1 rounded-full border ${borderCls} ${darkMode ? 'bg-[#141414]' : 'bg-white'} text-xs min-w-0`}>
           <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
           <span className="truncate text-gray-300">
             {mode === 'live' && repo.homepage

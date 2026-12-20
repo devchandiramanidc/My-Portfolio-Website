@@ -77,6 +77,8 @@ export default function ProjectsApp({
   const cardBg = darkMode ? 'bg-[#252528] hover:bg-[#2d2d32]' : 'bg-white hover:bg-gray-50';
   const mutedText = darkMode ? 'text-gray-400' : 'text-gray-500';
 
+  const isMobile = () => typeof window !== 'undefined' && window.innerWidth < 768;
+
   return (
     <div className="h-full flex flex-col text-sm">
       {/* Explorer Toolbar / Address Bar */}
@@ -139,6 +141,29 @@ export default function ProjectsApp({
         </button>
       </div>
 
+      {/* Mobile Language Filter Pills */}
+      <div className={`sm:hidden px-3 py-1.5 border-b ${borderCls} ${sidebarBg} flex items-center gap-1.5 overflow-x-auto shrink-0`}>
+        {languages.map((lang) => {
+          const active = selectedLang === lang;
+          return (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => {
+                setSelectedLang(lang);
+                setCurrentFolder(null);
+              }}
+              style={active ? { backgroundColor: accentColor || '#0078D7' } : undefined}
+              className={`px-2.5 py-1 text-[11px] shrink-0 border ${borderCls} ${
+                active ? 'text-white border-transparent' : ''
+              }`}
+            >
+              {lang}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Main 3-Pane Explorer Body */}
       <div className="flex-1 min-h-0 flex">
         {/* Left Sidebar: Language Filters */}
@@ -192,7 +217,13 @@ export default function ProjectsApp({
                 {/* description.txt -> Notepad */}
                 <button
                   type="button"
-                  onClick={() => setSelectedFile('description.txt')}
+                  onClick={() => {
+                    if (isMobile()) {
+                      onOpenDescription?.(currentFolder);
+                    } else {
+                      setSelectedFile('description.txt');
+                    }
+                  }}
                   onDoubleClick={() => onOpenDescription?.(currentFolder)}
                   style={
                     selectedFile === 'description.txt'
@@ -211,7 +242,13 @@ export default function ProjectsApp({
                 {/* index.html -> Live Preview */}
                 <button
                   type="button"
-                  onClick={() => setSelectedFile('index.html')}
+                  onClick={() => {
+                    if (isMobile()) {
+                      onOpenPreview?.(currentFolder);
+                    } else {
+                      setSelectedFile('index.html');
+                    }
+                  }}
                   onDoubleClick={() => onOpenPreview?.(currentFolder)}
                   style={
                     selectedFile === 'index.html'
@@ -244,7 +281,14 @@ export default function ProjectsApp({
                   <button
                     key={repo.id}
                     type="button"
-                    onClick={() => setSelectedRepo(repo)}
+                    onClick={() => {
+                      if (isMobile()) {
+                        setCurrentFolder(repo);
+                        setSelectedFile(null);
+                      } else {
+                        setSelectedRepo(repo);
+                      }
+                    }}
                     onDoubleClick={() => {
                       setCurrentFolder(repo);
                       setSelectedFile(null);

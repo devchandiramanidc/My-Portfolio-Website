@@ -1,0 +1,14 @@
+name = "portfolio-os-api"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+[vars]
+GITHUB_USERNAME = "devchandiramanidc"
+
+# Optional: Bind a Cloudflare D1 database for persistent portfolio & contact messages.
+# Run: npx wrangler d1 create portfolio_os
+# Then uncomment below and paste your database_id:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "portfolio_os"
+# database_id = "YOUR_D1_DATABASE_ID"

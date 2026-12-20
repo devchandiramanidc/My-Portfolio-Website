@@ -16,7 +16,7 @@ export default function ActionCenter({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="fixed top-0 right-0 bottom-10 w-80 sm:w-96 z-[5100] flex flex-col justify-between text-white border-l border-white/15 shadow-2xl animate-win10-slide-left select-none"
+      className="fixed top-0 right-0 bottom-10 w-full sm:w-96 z-[5100] flex flex-col justify-between text-white border-l border-white/15 shadow-2xl animate-win10-slide-left select-none"
       style={{
         backgroundColor: 'rgba(26, 26, 29, 0.94)',
         backdropFilter: 'blur(28px)',

@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
 export const DEFAULT_PORTFOLIO = {
   name: 'Dev Chandiramani',
@@ -89,51 +89,103 @@ export const DEFAULT_PORTFOLIO = {
   ],
 };
 
+const STORAGE_KEY = 'portfolio_os_data_v1';
+const MSG_STORAGE_KEY = 'portfolio_os_messages_v1';
+
 export async function fetchPortfolio() {
   try {
     const res = await fetch(`${API_BASE}/portfolio`);
     if (!res.ok) throw new Error('Failed to fetch portfolio');
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) throw new Error('Non-JSON response');
     return await res.json();
   } catch {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return { ...DEFAULT_PORTFOLIO, ...JSON.parse(saved) };
+    } catch {
+      // ignore storage errors
+    }
     return DEFAULT_PORTFOLIO;
   }
 }
 
 export async function updatePortfolio(payload) {
-  const res = await fetch(`${API_BASE}/portfolio`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error('Failed to update portfolio');
-  return await res.json();
+  try {
+    const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, ...payload }));
+  } catch {
+    // ignore storage errors
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/portfolio`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Failed to update portfolio');
+    return await res.json();
+  } catch {
+    return { portfolio: { ...DEFAULT_PORTFOLIO, ...payload } };
+  }
 }
 
 export async function fetchGithubData(username, refresh = false) {
-  const query = new URLSearchParams();
-  if (username) query.set('username', username);
-  if (refresh) query.set('refresh', '1');
-  const res = await fetch(`${API_BASE}/github/repos?${query.toString()}`, {
-    headers: { Accept: 'application/json' },
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || 'Failed to fetch GitHub repositories');
+  const targetUser = (username || DEFAULT_PORTFOLIO.github_username || 'devchandiramanidc').trim();
+  try {
+    const query = new URLSearchParams();
+    if (targetUser) query.set('username', targetUser);
+    if (refresh) query.set('refresh', '1');
+    const res = await fetch(`${API_BASE}/github/repos?${query.toString()}`, {
+      headers: { Accept: 'application/json' },
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      throw new Error('Backend unavailable');
+    }
+    return await res.json();
+  } catch {
+    // Direct GitHub REST API fallback (enables static hosting on GitHub Pages)
+    const [userRes, reposRes] = await Promise.all([
+      fetch(`https://api.github.com/users/${encodeURIComponent(targetUser)}`),
+      fetch(`https://api.github.com/users/${encodeURIComponent(targetUser)}/repos?sort=updated&per_page=30&type=owner`),
+    ]);
+    if (!userRes.ok) {
+      throw new Error('Failed to fetch GitHub profile');
+    }
+    const user = await userRes.json();
+    const repos = reposRes.ok ? await reposRes.json() : [];
+    return {
+      source: 'github-api-direct',
+      user,
+      repos: Array.isArray(repos) ? repos : [],
+    };
   }
-  return await res.json();
 }
 
 export async function sendContactMessage(payload) {
-  const res = await fetch(`${API_BASE}/contact`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || 'Failed to send message');
+  try {
+    const res = await fetch(`${API_BASE}/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      throw new Error('Backend unavailable');
+    }
+    return await res.json();
+  } catch {
+    const entry = { ...payload, created_at: new Date().toISOString() };
+    try {
+      const existing = JSON.parse(localStorage.getItem(MSG_STORAGE_KEY) || '[]');
+      localStorage.setItem(MSG_STORAGE_KEY, JSON.stringify([entry, ...existing]));
+    } catch {
+      // ignore storage errors
+    }
+    return { status: 'ok', data: entry };
   }
-  return await res.json();
 }
 
 export async function fetchMessages() {
@@ -141,9 +193,14 @@ export async function fetchMessages() {
     const res = await fetch(`${API_BASE}/messages`, {
       headers: { Accept: 'application/json' },
     });
-    if (!res.ok) return [];
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) throw new Error('No backend');
     return await res.json();
   } catch {
-    return [];
+    try {
+      return JSON.parse(localStorage.getItem(MSG_STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
   }
 }

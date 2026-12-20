@@ -34,6 +34,8 @@ import RecycleBinApp from './components/apps/RecycleBinApp';
 import ProjectPreviewApp from './components/apps/ProjectPreviewApp';
 import { RefreshCw, Image, Settings, Terminal, FolderGit2, X } from 'lucide-react';
 
+const isMobileViewport = () => typeof window !== 'undefined' && window.innerWidth < 768;
+
 const INITIAL_WINDOWS = [
   {
     id: 'win-projects',
@@ -44,7 +46,7 @@ const INITIAL_WINDOWS = [
     width: 860,
     height: 540,
     minimized: false,
-    maximized: false,
+    maximized: isMobileViewport(),
     zIndex: 10,
   },
 ];
@@ -183,7 +185,7 @@ export default function App() {
           width: Math.min(app.defaultSize.w, window.innerWidth - 24),
           height: Math.min(app.defaultSize.h, window.innerHeight - 64),
           minimized: false,
-          maximized: window.innerWidth < 640,
+          maximized: isMobileViewport(),
           zIndex: nextZ,
         };
         setActiveWindowId(newWin.id);
@@ -239,7 +241,7 @@ export default function App() {
           width: Math.min(600, window.innerWidth - 24),
           height: Math.min(430, window.innerHeight - 64),
           minimized: false,
-          maximized: false,
+          maximized: isMobileViewport(),
           zIndex: nextZ,
           payload: { content },
         };
@@ -274,7 +276,7 @@ export default function App() {
           width: Math.min(820, window.innerWidth - 24),
           height: Math.min(520, window.innerHeight - 64),
           minimized: false,
-          maximized: window.innerWidth < 640,
+          maximized: isMobileViewport(),
           zIndex: nextZ,
           payload: { repo },
         };
@@ -448,7 +450,7 @@ export default function App() {
 
   return (
     <div
-      className="relative w-screen h-screen overflow-hidden select-none"
+      className="relative w-screen h-[100dvh] overflow-hidden select-none"
       style={wallpaper.style}
       onClick={() => {
         setSelectedIcon(null);
@@ -468,7 +470,7 @@ export default function App() {
       {locked && <LockScreen portfolio={portfolio} onUnlock={() => setLocked(false)} />}
 
       {/* Desktop Icons Grid */}
-      <div className="relative z-10 p-3 grid grid-flow-col grid-rows-[repeat(auto-fill,94px)] gap-1 w-fit h-[calc(100vh-40px)] content-start">
+      <div className="relative z-10 p-3 grid grid-cols-3 sm:grid-cols-none sm:grid-flow-col sm:grid-rows-[repeat(auto-fill,94px)] gap-1.5 sm:gap-1 w-full sm:w-fit h-[calc(100dvh-40px)] content-start justify-items-center sm:justify-items-start overflow-y-auto">
         {apps.map((app) => {
           const isSelected = selectedIcon === app.id;
           return (
@@ -477,8 +479,12 @@ export default function App() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedIcon(app.id);
-                closeAllFlyouts();
+                if (isMobileViewport()) {
+                  openApp(app.id);
+                } else {
+                  setSelectedIcon(app.id);
+                  closeAllFlyouts();
+                }
               }}
               onDoubleClick={(e) => {
                 e.stopPropagation();
@@ -594,8 +600,18 @@ export default function App() {
       {searchOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed bottom-10 left-0 sm:left-12 z-[5100] w-[96vw] max-w-[460px] h-[440px] bg-[#1c1c1f]/95 backdrop-blur-2xl border border-white/15 text-white p-4 shadow-2xl flex flex-col animate-win10-slide-up"
+          className="fixed bottom-10 left-0 sm:left-12 z-[5100] w-full sm:w-[460px] h-[65dvh] sm:h-[440px] bg-[#1c1c1f]/95 backdrop-blur-2xl border border-white/15 text-white p-4 shadow-2xl flex flex-col animate-win10-slide-up"
         >
+          <div className="md:hidden mb-3">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Type here to search apps or repos..."
+              autoFocus
+              className="w-full px-3 py-2 text-xs bg-white/10 border border-white/15 text-white outline-none"
+            />
+          </div>
           <div className="text-xs font-semibold text-gray-300 mb-3">
             {searchQuery.trim() ? `Results for "${searchQuery}"` : 'Top apps'}
           </div>
@@ -644,7 +660,7 @@ export default function App() {
       {calendarOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed bottom-10 right-0 z-[5100] w-80 bg-[#1c1c1f]/95 backdrop-blur-2xl border border-white/15 text-white p-5 shadow-2xl animate-win10-slide-up"
+          className="fixed bottom-10 right-2 sm:right-0 z-[5100] w-[calc(100vw-16px)] sm:w-80 bg-[#1c1c1f]/95 backdrop-blur-2xl border border-white/15 text-white p-5 shadow-2xl animate-win10-slide-up"
         >
           <div className="text-3xl font-light">
             {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}

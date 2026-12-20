@@ -12,6 +12,7 @@ export default function StartMenu({
   onClose,
 }) {
   const [powerMenuOpen, setPowerMenuOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState('tiles'); // 'tiles' | 'apps' on <sm
 
   const sortedApps = [...apps].sort((a, b) => a.title.localeCompare(b.title));
   const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
@@ -20,7 +21,7 @@ export default function StartMenu({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="fixed bottom-10 left-0 z-[5100] w-[96vw] max-w-[650px] h-[520px] max-h-[calc(100vh-48px)] flex text-white shadow-2xl border border-white/15 animate-win10-slide-up select-none"
+      className="fixed bottom-10 left-0 right-0 sm:right-auto z-[5100] w-full sm:w-[96vw] max-w-[650px] h-[76dvh] sm:h-[520px] max-h-[calc(100dvh-44px)] flex text-white shadow-2xl border border-white/15 animate-win10-slide-up select-none"
       style={{
         backgroundColor: 'rgba(25, 25, 28, 0.94)',
         backdropFilter: 'blur(28px)',
@@ -120,31 +121,62 @@ export default function StartMenu({
         </div>
       </div>
 
-      {/* Middle App List */}
-      <div className="w-56 sm:w-60 flex flex-col py-3 px-2 overflow-y-auto border-r border-white/10 shrink-0">
-        <div className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-          All Apps
+      {/* Mobile Tab Switcher + Middle/Right Panes */}
+      <div className="flex-1 min-w-0 flex flex-col sm:flex-row">
+        <div className="flex sm:hidden border-b border-white/10 bg-black/25 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileTab('tiles')}
+            className={`flex-1 py-2 text-xs font-medium ${
+              mobileTab === 'tiles' ? 'border-b-2 border-sky-400 text-white' : 'text-gray-400'
+            }`}
+          >
+            Live Tiles
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('apps')}
+            className={`flex-1 py-2 text-xs font-medium ${
+              mobileTab === 'apps' ? 'border-b-2 border-sky-400 text-white' : 'text-gray-400'
+            }`}
+          >
+            All Apps
+          </button>
         </div>
-        <div className="flex flex-col gap-0.5">
-          {sortedApps.map((app) => (
-            <button
-              key={app.id}
-              type="button"
-              onClick={() => {
-                onOpenApp(app.id);
-                onClose();
-              }}
-              className="flex items-center gap-3 px-2.5 py-2 text-left text-[13px] hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <div className="w-6 h-6 flex items-center justify-center shrink-0">{app.icon}</div>
-              <span className="truncate">{app.title}</span>
-            </button>
-          ))}
-        </div>
-      </div>
 
-      {/* Right Live Tiles Grid */}
-      <div className="flex-1 p-4 overflow-y-auto hidden sm:block">
+        {/* Middle App List */}
+        <div
+          className={`${
+            mobileTab === 'apps' ? 'flex' : 'hidden'
+          } sm:flex w-full sm:w-56 md:w-60 flex-col py-3 px-2 overflow-y-auto border-r border-white/10 shrink-0`}
+        >
+          <div className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+            All Apps
+          </div>
+          <div className="flex flex-col gap-0.5">
+            {sortedApps.map((app) => (
+              <button
+                key={app.id}
+                type="button"
+                onClick={() => {
+                  onOpenApp(app.id);
+                  onClose();
+                }}
+                className="flex items-center gap-3 px-2.5 py-2 text-left text-[13px] hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <div className="w-6 h-6 flex items-center justify-center shrink-0">{app.icon}</div>
+                <span className="truncate">{app.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Live Tiles Grid */}
+        <div
+          className={`${
+            mobileTab === 'tiles' ? 'block' : 'hidden'
+          } sm:block flex-1 p-3 sm:p-4 overflow-y-auto`}
+        >
         <div className="text-xs font-semibold text-gray-300 mb-2.5">Portfolio</div>
         <div className="grid grid-cols-3 gap-2">
           {/* Wide Live Tile: GitHub Projects */}
@@ -282,6 +314,7 @@ export default function StartMenu({
             <span className="text-xs font-medium">Settings</span>
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

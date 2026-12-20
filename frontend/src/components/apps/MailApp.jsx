@@ -42,10 +42,10 @@ export default function MailApp({ portfolio, darkMode, accentColor, onNotify }) 
   const mutedText = darkMode ? 'text-gray-400' : 'text-gray-500';
 
   return (
-    <div className="h-full flex text-sm">
-      {/* Left Navigation Pane */}
-      <div className={`w-44 border-r ${borderCls} ${sidebarBg} p-2 flex flex-col gap-1 shrink-0`}>
-        <div className="px-2.5 py-2 text-xs font-semibold text-sky-400 truncate">
+    <div className="h-full flex flex-col sm:flex-row text-sm">
+      {/* Left Navigation Pane (Top tabs on mobile) */}
+      <div className={`w-full sm:w-44 border-b sm:border-b-0 sm:border-r ${borderCls} ${sidebarBg} p-2 flex flex-row sm:flex-col items-center sm:items-stretch gap-1 shrink-0`}>
+        <div className="hidden sm:block px-2.5 py-2 text-xs font-semibold text-sky-400 truncate">
           {portfolio?.email || 'Mail'}
         </div>
         <button
