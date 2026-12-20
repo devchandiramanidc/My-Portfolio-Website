@@ -155,7 +155,24 @@ export async function fetchGithubData(username, refresh = false) {
   }
 }
 
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || 'd1536f81-347b-4671-9ad6-19a96872a39a';
+
 export async function sendContactMessage(payload) {
+  // Forward email directly from browser via Web3Forms (avoids Worker IP 429 rate-limits)
+  if (WEB3FORMS_KEY) {
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        name: payload.name,
+        email: payload.email,
+        subject: `[Portfolio OS] ${payload.subject}`,
+        message: payload.message,
+      }),
+    }).catch(() => {});
+  }
+
   try {
     const res = await fetch(`${API_BASE}/contact`, {
       method: 'POST',

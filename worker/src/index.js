@@ -255,11 +255,16 @@ export default {
         }
 
         // Optional real email notification to owner
+        let emailStatus = 'not_configured';
         if (env.WEB3FORMS_KEY) {
-          ctx.waitUntil(
-            fetch('https://api.web3forms.com/submit', {
+          try {
+            const wfRes = await fetch('https://api.web3forms.com/submit', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'User-Agent': 'Portfolio-OS-Cloudflare-Worker',
+              },
               body: JSON.stringify({
                 access_key: env.WEB3FORMS_KEY,
                 name: body.name,
@@ -267,11 +272,15 @@ export default {
                 subject: `[Portfolio OS] ${body.subject}`,
                 message: body.message,
               }),
-            })
-          );
+            });
+            const wfJson = await wfRes.json().catch(() => ({}));
+            emailStatus = wfRes.ok && wfJson.success ? 'sent' : `web3forms_error_${wfRes.status}`;
+          } catch (e) {
+            emailStatus = `web3forms_exception`;
+          }
         } else if (env.RESEND_API_KEY) {
-          ctx.waitUntil(
-            fetch('https://api.resend.com/emails', {
+          try {
+            const rsRes = await fetch('https://api.resend.com/emails', {
               method: 'POST',
               headers: {
                 Authorization: `Bearer ${env.RESEND_API_KEY}`,
@@ -284,11 +293,14 @@ export default {
                 subject: `[Portfolio OS] ${body.subject}`,
                 text: `From: ${body.name} (${body.email})\n\n${body.message}`,
               }),
-            })
-          );
+            });
+            emailStatus = rsRes.ok ? 'sent' : `resend_error_${rsRes.status}`;
+          } catch (e) {
+            emailStatus = 'resend_exception';
+          }
         }
 
-        return json({ status: 'ok', data: { ...body, created_at: createdAt } }, 201);
+        return json({ status: 'ok', email_status: emailStatus, data: { ...body, created_at: createdAt } }, 201);
       }
 
       if (path === '/api/messages' && request.method === 'GET') {
