@@ -111,24 +111,15 @@ export async function fetchPortfolio() {
 }
 
 export async function updatePortfolio(payload) {
+  let merged = { ...DEFAULT_PORTFOLIO, ...payload };
   try {
     const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    merged = { ...DEFAULT_PORTFOLIO, ...current, ...payload };
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, ...payload }));
   } catch {
     // ignore storage errors
   }
-
-  try {
-    const res = await fetch(`${API_BASE}/portfolio`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error('Failed to update portfolio');
-    return await res.json();
-  } catch {
-    return { portfolio: { ...DEFAULT_PORTFOLIO, ...payload } };
-  }
+  return { portfolio: merged };
 }
 
 export async function fetchGithubData(username, refresh = false) {

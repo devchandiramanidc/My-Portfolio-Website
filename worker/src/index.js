@@ -140,8 +140,12 @@ export default {
         return json(JSON.parse(row.data));
       }
 
-      // 3. Update portfolio
+      // 3. Update portfolio (protected so public visitors cannot overwrite owner profile)
       if (path === '/api/portfolio' && request.method === 'PUT') {
+        const adminHeader = request.headers.get('X-Admin-Secret') || '';
+        if (!env.ADMIN_SECRET || adminHeader !== env.ADMIN_SECRET) {
+          return json({ message: 'Forbidden: admin secret required to modify global portfolio.' }, 403);
+        }
         const body = await request.json();
         const fallback = defaultPortfolio(env.GITHUB_USERNAME || 'devchandiramanidc');
 
