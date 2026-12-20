@@ -239,7 +239,7 @@ export default {
         return json(payload);
       }
 
-      // 5. Contact messages
+      // 5. Contact messages (saves to D1 + optional email forwarding via Web3Forms / Resend)
       if (path === '/api/contact' && request.method === 'POST') {
         const body = await request.json();
         if (!body.name || !body.email || !body.subject || !body.message) {
@@ -253,10 +253,49 @@ export default {
             .bind(body.name, body.email, body.subject, body.message, createdAt)
             .run();
         }
+
+        // Optional real email notification to owner
+        if (env.WEB3FORMS_KEY) {
+          ctx.waitUntil(
+            fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({
+                access_key: env.WEB3FORMS_KEY,
+                name: body.name,
+                email: body.email,
+                subject: `[Portfolio OS] ${body.subject}`,
+                message: body.message,
+              }),
+            })
+          );
+        } else if (env.RESEND_API_KEY) {
+          ctx.waitUntil(
+            fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${env.RESEND_API_KEY}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                from: 'Portfolio OS <onboarding@resend.dev>',
+                to: [env.OWNER_EMAIL || 'devchandiramani.dc@gmail.com'],
+                reply_to: body.email,
+                subject: `[Portfolio OS] ${body.subject}`,
+                text: `From: ${body.name} (${body.email})\n\n${body.message}`,
+              }),
+            })
+          );
+        }
+
         return json({ status: 'ok', data: { ...body, created_at: createdAt } }, 201);
       }
 
       if (path === '/api/messages' && request.method === 'GET') {
+        const adminHeader = request.headers.get('X-Admin-Secret') || '';
+        if (!env.ADMIN_SECRET || adminHeader !== env.ADMIN_SECRET) {
+          return json({ message: 'Forbidden: admin secret required.' }, 403);
+        }
         if (!env.DB) return json([]);
         const { results } = await env.DB.prepare(
           'SELECT id, name, email, subject, message, created_at FROM contact_messages ORDER BY id DESC LIMIT 25'
